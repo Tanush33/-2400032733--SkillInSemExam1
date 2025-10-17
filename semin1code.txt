@@ -1,0 +1,92 @@
+import React, { useState } from "react";
+
+export default function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [touched, setTouched] = useState({ email: false, password: false });
+
+  // Email validation using regex
+  const validateEmail = (value) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(value);
+  };
+
+  // Form validity
+  const isFormValid = validateEmail(email) && password.length >= 6;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isFormValid) {
+      alert("Form submitted successfully!");
+    }
+  };
+
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setEmail(value);
+    if (!validateEmail(value) && touched.email) {
+      setEmailError("Please enter a valid email address");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white p-8 rounded-2xl shadow-md w-80 space-y-4"
+      >
+        <h2 className="text-xl font-semibold text-center mb-4">Login</h2>
+
+        {/* Email Field */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={handleEmailChange}
+            onBlur={() => setTouched({ ...touched, email: true })}
+            className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="you@example.com"
+          />
+          {touched.email && emailError && (
+            <p className="text-red-500 text-sm mt-1">{emailError}</p>
+          )}
+        </div>
+
+        {/* Password Field */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => setTouched({ ...touched, password: true })}
+            className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Minimum 6 characters"
+          />
+          {touched.password && password.length < 6 && (
+            <p className="text-red-500 text-sm mt-1">
+              Password must be at least 6 characters long
+            </p>
+          )}
+        </div>
+
+        {/* Submit Button */}
+        <button
+          type="submit"
+          disabled={!isFormValid}
+          className={`w-full py-2 rounded-lg text-white font-medium transition ${
+            isFormValid
+              ? "bg-blue-600 hover:bg-blue-700"
+              : "bg-gray-400 cursor-not-allowed"
+          }`}
+        >
+          Submit
+        </button>
+      </form>
+    </div>
+  );
+}
